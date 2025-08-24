@@ -14,16 +14,30 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Mock user data
+  // Mock user data with comprehensive profile
   const mockUser = {
     id: 1,
     name: "Alex Chen",
+    username: "alexchen_dev",
     email: "alex.chen@example.com",
     currentStreak: 47,
     longestStreak: 89,
     totalProblems: 342,
     joinDate: "2024-01-15",
-    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex"
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex",
+    dateOfBirth: "1995-03-15",
+    nationality: "United States",
+    city: "San Francisco, CA",
+    bio: "Passionate full-stack developer with a love for clean code and innovative solutions. Always learning and growing in the tech world! 🚀",
+    occupation: "Senior Software Engineer",
+    company: "TechCorp Inc.",
+    yearsOfExperience: "5",
+    favoriteLanguages: ["JavaScript", "Python", "TypeScript"],
+    githubUrl: "https://github.com/alexchen",
+    linkedinUrl: "https://linkedin.com/in/alexchen",
+    timezone: "PST (UTC-8)",
+    codingStyle: "Clean Code & Test-Driven Development with focus on maintainable architecture",
+    currentGoal: "Master System Design & Microservices Architecture for scalable applications"
   };
 
   useEffect(() => {
