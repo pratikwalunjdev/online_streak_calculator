@@ -13,13 +13,15 @@ import {
   CheckCircle,
   Circle
 } from "lucide-react";
-import { mockUser, mockWeeklyProgress, mockMonthlyStreak, mockGoals } from "../mock";
+import { useAuth } from "../context/AuthContext";
+import { mockWeeklyProgress, mockMonthlyStreak, mockGoals, getStreakColor } from "../mock";
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const todayProblems = mockWeeklyProgress[new Date().getDay() - 1]?.problems || 0;
   const weekTotal = mockWeeklyProgress.reduce((sum, day) => sum + day.problems, 0);
   
-  // Calculate streak calendar for current month
+  // Calculate streak calendar for current month with colorful streaks
   const renderStreakCalendar = () => {
     const daysInMonth = 31;
     const firstDayOfMonth = 2; // July 1st was a Monday (1)
@@ -37,24 +39,35 @@ const Dashboard = () => {
       const dayData = mockMonthlyStreak.find(d => 
         new Date(d.date).getDate() === day
       );
-      const isSolved = dayData?.solved;
+      
       const isToday = day === today;
       const isPast = day < today;
+      const defaultData = { solved: false, problemCount: 0, difficulty: null };
+      const streakData = dayData || defaultData;
+      
+      // Get color based on streak data
+      let colorClass = getStreakColor(streakData);
+      
+      if (isToday && streakData.solved) {
+        colorClass += " ring-2 ring-white";
+      } else if (isToday && !streakData.solved) {
+        colorClass = "bg-slate-700/50 ring-2 ring-slate-400";
+      } else if (!isPast && !streakData.solved) {
+        colorClass = "bg-slate-700/30";
+      }
       
       calendarDays.push(
         <div
           key={day}
-          className={`w-8 h-8 flex items-center justify-center text-xs rounded-md transition-all duration-200 ${
-            isToday
-              ? "bg-emerald-500 text-white font-bold ring-2 ring-emerald-400"
-              : isSolved
-              ? "bg-emerald-600/80 text-white"
-              : isPast
-              ? "bg-slate-700/50 text-slate-400"
-              : "bg-slate-700/30 text-slate-500"
+          className={`w-8 h-8 flex items-center justify-center text-xs rounded-md transition-all duration-200 cursor-pointer hover:scale-110 ${colorClass} ${
+            isToday ? "font-bold" : ""
           }`}
+          title={streakData.solved ? 
+            `${dayData.problemCount} problem(s) - ${dayData.difficulty || 'mixed'} difficulty` : 
+            isPast ? "No problems solved" : "Future day"
+          }
         >
-          {day}
+          <span className="text-white text-xs">{day}</span>
         </div>
       );
     }
@@ -67,7 +80,7 @@ const Dashboard = () => {
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-4xl font-bold text-white">
-          Welcome back, {mockUser.name}!
+          Welcome back, {user?.name}! 👋
         </h1>
         <p className="text-slate-400 text-lg">
           Keep the momentum going! 🚀
@@ -85,10 +98,10 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-orange-500 mb-2">
-              {mockUser.currentStreak} days
+              {user?.currentStreak} days
             </div>
             <p className="text-slate-400 text-sm">
-              Longest: {mockUser.longestStreak} days
+              Longest: {user?.longestStreak} days
             </p>
           </CardContent>
         </Card>
@@ -102,10 +115,10 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-yellow-500 mb-2">
-              {mockUser.totalProblems}
+              {user?.totalProblems}
             </div>
             <p className="text-slate-400 text-sm">
-              Since {new Date(mockUser.joinDate).toLocaleDateString()}
+              Since {new Date(user?.joinDate).toLocaleDateString()}
             </p>
           </CardContent>
         </Card>
@@ -143,19 +156,24 @@ const Dashboard = () => {
                 <div className="text-slate-400 text-sm font-medium">
                   {day.day}
                 </div>
-                <div 
-                  className="bg-slate-700 rounded-lg p-3 hover:bg-slate-600 transition-colors cursor-pointer"
-                  style={{
-                    backgroundColor: day.problems > 0 
-                      ? `rgba(16, 185, 129, ${Math.min(day.problems / 3, 1)})` 
-                      : 'rgb(51, 65, 85)'
-                  }}
-                >
-                  <div className="text-white font-bold text-lg">
+                <div className="bg-slate-700 rounded-lg p-3 hover:bg-slate-600 transition-all cursor-pointer group">
+                  <div className="text-white font-bold text-lg mb-1">
                     {day.problems}
                   </div>
-                  <div className="text-slate-300 text-xs">
+                  <div className="text-slate-300 text-xs mb-2">
                     {day.timeSpent}m
+                  </div>
+                  {/* Difficulty breakdown */}
+                  <div className="flex justify-center space-x-1">
+                    {day.difficulty.easy > 0 && (
+                      <div className="w-2 h-2 bg-green-500 rounded-full" title={`${day.difficulty.easy} Easy`}></div>
+                    )}
+                    {day.difficulty.medium > 0 && (
+                      <div className="w-2 h-2 bg-yellow-500 rounded-full" title={`${day.difficulty.medium} Medium`}></div>
+                    )}
+                    {day.difficulty.hard > 0 && (
+                      <div className="w-2 h-2 bg-red-500 rounded-full" title={`${day.difficulty.hard} Hard`}></div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -192,7 +210,7 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Streak Calendar */}
+        {/* Colorful Streak Calendar */}
         <Card className="bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700">
           <CardHeader>
             <CardTitle className="text-slate-200 flex items-center space-x-2">
@@ -209,14 +227,35 @@ const Dashboard = () => {
               ))}
               {renderStreakCalendar()}
             </div>
-            <div className="flex items-center space-x-4 text-sm">
-              <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-emerald-600/80 rounded"></div>
-                <span className="text-slate-400">Completed</span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-400">Legend:</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-slate-700/50 rounded"></div>
-                <span className="text-slate-400">Missed</span>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-green-500 rounded"></div>
+                  <span className="text-slate-400">1 Easy</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-orange-500 rounded"></div>
+                  <span className="text-slate-400">1 Medium</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-red-500 rounded"></div>
+                  <span className="text-slate-400">1 Hard</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-emerald-500 rounded"></div>
+                  <span className="text-slate-400">2 Problems</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-yellow-500 rounded"></div>
+                  <span className="text-slate-400">3 Problems</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-purple-500 rounded"></div>
+                  <span className="text-slate-400">4+ Problems</span>
+                </div>
               </div>
             </div>
           </CardContent>
