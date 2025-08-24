@@ -84,10 +84,12 @@ const Navbar = () => {
                   </div>
                 </div>
                 <div className="h-px bg-slate-700 my-1"></div>
-                <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer">
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
-                </DropdownMenuItem>
+                <Link to="/profile">
+                  <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                </Link>
                 <DropdownMenuItem 
                   className="text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer"
                   onClick={handleLogout}

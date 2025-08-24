@@ -7,6 +7,7 @@ import ProblemLogger from "./components/ProblemLogger";
 import TopicsTracker from "./components/TopicsTracker";
 import LanguagesTracker from "./components/LanguagesTracker";
 import GoalsManager from "./components/GoalsManager";
+import Profile from "./components/Profile";
 import Login from "./components/Auth/Login";
 import Signup from "./components/Auth/Signup";
 import Navbar from "./components/Navbar";
@@ -62,6 +63,11 @@ const AppContent = () => {
             <Route path="/goals" element={
               <ProtectedRoute>
                 <GoalsManager />
+              </ProtectedRoute>
+            } />
+            <Route path="/profile" element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             } />
           </Routes>
