@@ -7,9 +7,9 @@ import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Switch } from "./ui/switch";
 import { Badge } from "./ui/badge";
-import { Plus, Clock, Code, BookOpen } from "lucide-react";
+import { Plus, Clock, Code, BookOpen, Link, Languages } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
-import { predefinedTopics, difficultyLevels, problemTypes } from "../mock";
+import { predefinedTopics, difficultyLevels, codingPlatforms, programmingLanguages } from "../mock";
 
 const ProblemLogger = () => {
   const { toast } = useToast();
@@ -17,20 +17,32 @@ const ProblemLogger = () => {
     title: "",
     difficulty: "",
     topic: "",
-    type: "leetcode",
+    platform: "leetcode",
+    language: "",
     timeSpent: "",
     solved: true,
-    notes: ""
+    notes: "",
+    problemUrl: ""
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
     
     // Validate required fields
-    if (!formData.title || !formData.difficulty || !formData.topic || !formData.timeSpent) {
+    if (!formData.title || !formData.difficulty || !formData.topic || !formData.language || !formData.timeSpent) {
       toast({
         title: "Missing Fields",
         description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate URL if provided
+    if (formData.problemUrl && !isValidUrl(formData.problemUrl)) {
+      toast({
+        title: "Invalid URL",
+        description: "Please enter a valid problem URL.",
         variant: "destructive"
       });
       return;
@@ -49,10 +61,12 @@ const ProblemLogger = () => {
       title: "",
       difficulty: "",
       topic: "",
-      type: "leetcode",
+      platform: "leetcode",
+      language: "",
       timeSpent: "",
       solved: true,
-      notes: ""
+      notes: "",
+      problemUrl: ""
     });
   };
 
@@ -61,6 +75,19 @@ const ProblemLogger = () => {
       ...prev,
       [field]: value
     }));
+  };
+
+  const isValidUrl = (string) => {
+    try {
+      new URL(string);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const getPlatformData = (value) => {
+    return codingPlatforms.find(p => p.value === value) || codingPlatforms[0];
   };
 
   return (
@@ -98,30 +125,42 @@ const ProblemLogger = () => {
               />
             </div>
 
-            {/* Problem Type and Difficulty */}
+            {/* Problem URL (Optional) */}
+            <div className="space-y-2">
+              <Label htmlFor="problemUrl" className="text-slate-200 flex items-center space-x-1">
+                <Link className="h-4 w-4" />
+                <span>Problem URL (Optional)</span>
+              </Label>
+              <Input
+                id="problemUrl"
+                type="url"
+                value={formData.problemUrl}
+                onChange={(e) => handleInputChange("problemUrl", e.target.value)}
+                placeholder="https://leetcode.com/problems/two-sum/"
+                className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+              />
+            </div>
+
+            {/* Platform and Difficulty */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-200">Problem Type *</Label>
+                <Label className="text-slate-200">Platform *</Label>
                 <Select 
-                  value={formData.type} 
-                  onValueChange={(value) => handleInputChange("type", value)}
+                  value={formData.platform} 
+                  onValueChange={(value) => handleInputChange("platform", value)}
                 >
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select type" />
+                    <SelectValue placeholder="Select platform" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="leetcode">
-                      <div className="flex items-center space-x-2">
-                        <Code className="h-4 w-4" />
-                        <span>LeetCode</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="general">
-                      <div className="flex items-center space-x-2">
-                        <BookOpen className="h-4 w-4" />
-                        <span>General Practice</span>
-                      </div>
-                    </SelectItem>
+                    {codingPlatforms.map((platform) => (
+                      <SelectItem key={platform.value} value={platform.value}>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm">{platform.icon}</span>
+                          <span>{platform.label}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -155,7 +194,7 @@ const ProblemLogger = () => {
               </div>
             </div>
 
-            {/* Topic and Time Spent */}
+            {/* Topic and Language */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label className="text-slate-200">Topic *</Label>
@@ -177,20 +216,43 @@ const ProblemLogger = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="timeSpent" className="text-slate-200 flex items-center space-x-1">
-                  <Clock className="h-4 w-4" />
-                  <span>Time Spent (minutes) *</span>
+                <Label className="text-slate-200 flex items-center space-x-1">
+                  <Languages className="h-4 w-4" />
+                  <span>Programming Language *</span>
                 </Label>
-                <Input
-                  id="timeSpent"
-                  type="number"
-                  value={formData.timeSpent}
-                  onChange={(e) => handleInputChange("timeSpent", e.target.value)}
-                  placeholder="30"
-                  min="1"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
-                />
+                <Select 
+                  value={formData.language} 
+                  onValueChange={(value) => handleInputChange("language", value)}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {programmingLanguages.map((language) => (
+                      <SelectItem key={language} value={language}>
+                        {language}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+            </div>
+
+            {/* Time Spent */}
+            <div className="space-y-2">
+              <Label htmlFor="timeSpent" className="text-slate-200 flex items-center space-x-1">
+                <Clock className="h-4 w-4" />
+                <span>Time Spent (minutes) *</span>
+              </Label>
+              <Input
+                id="timeSpent"
+                type="number"
+                value={formData.timeSpent}
+                onChange={(e) => handleInputChange("timeSpent", e.target.value)}
+                placeholder="30"
+                min="1"
+                className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+              />
             </div>
 
             {/* Solved Status */}
