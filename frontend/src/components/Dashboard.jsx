@@ -196,7 +196,7 @@ const Dashboard = () => {
               <div key={goal.id} className="space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-200 font-medium">{goal.title}</span>
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs text-blue-400 border-blue-400">
                     {goal.current}/{goal.target}
                   </Badge>
                 </div>
